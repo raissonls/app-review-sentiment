@@ -17,6 +17,7 @@ A study project: classify the sentiment of Android app reviews, and use an evalu
 | Claude Sonnet 5.6 | 90% | Yes | $0.0041 |
 | Claude Opus 5.6 | 85% | Yes | $0.0084 |
 
+- **Second test, 100 Google Play reviews:** a trained model with no cost per review got 83%, above the 80% floor. Claude Haiku 5.5 got 88%, but its lead may be chance.
 - **Limit:** 20 cases are enough to learn the method, but too few to say that one Claude model is more accurate than another.
 
 ## Who did what
@@ -257,6 +258,112 @@ Every model missed r04 and r10. The labels were not changed after seeing the ans
 ### Choice
 
 **Claude Haiku 5.5.** The three Claude models pass the floor, and Haiku has the lowest cost per correct answer. With 20 cases, a difference of one mistake does not show that one model is more accurate than another.
+
+## Results on Google Play reviews
+
+These are the totals for 100 other reviews, also labeled by hand. They are separate from the 20-case results above.
+
+| Answers | Accuracy | Passes the 80% floor? |
+|---|---|---|
+| Always "negative" | 49% | No |
+| Current model | 83% | Yes |
+| Model trained on Google Play stars | 83% | Yes |
+| Claude Haiku 5.5 | 88% | Yes |
+| Star ratings | 90% | Yes |
+
+- **The goal was met:** the current model has no cost per review and is above 80%. The margin is about 7 points, so its true accuracy could still be below the floor.
+- **Haiku's lead over the current model may be chance.** With 100 cases, a difference of 5 points is too small to be sure.
+- **Conclusion:** for store reviews, follow the stars for the trend, and use text classification to find the reasons behind low and high ratings. Finding the reasons is a next step, not tested here.
+
+## Flowcharts of the process
+
+These are the steps that repeated during this stage. Each flowchart says when to use it.
+
+### 1. Making a change
+
+**When to use:** for every new script or change to the project.
+
+```mermaid
+flowchart TD
+    A["Write the goal and the limits"] --> B["Claude plans, without editing"]
+    B --> C{"Is the plan clear and safe?"}
+    C -->|No| C1["Ask for changes"]
+    C1 --> B
+    C -->|Yes| D["Claude writes and runs the code"]
+    D --> E["Read the diff and run the checks"]
+    E --> F{"Is everything right?"}
+    F -->|No| F1["Ask for a fix"]
+    F1 --> D
+    F -->|Yes| G(["I approve the commit, then the push"])
+```
+
+### 2. Building a fair test
+
+**When to use:** before comparing models, or when the kind of data changes.
+
+```mermaid
+flowchart TD
+    A["Collect reviews and remove repeated texts"] --> B["Split them: 100 for the test, the rest for training"]
+    B --> C["Label the first 10 without seeing the stars"]
+    C --> D{"Did any case raise a doubt?"}
+    D -->|Yes| D1["Write or adjust a labeling rule"]
+    D1 --> D2["Check the first 10 again"]
+    D2 --> E["Label the others with the same rules"]
+    D -->|No| E
+    E --> F["Check the sheet and freeze the labels"]
+    F --> G(["Measure the current model: this is the baseline"])
+```
+
+After the freeze, a label does not change because a model or a star rating disagreed.
+
+### 3. Keeping private information out of GitHub
+
+**When to use:** on every commit and push. The hooks do it automatically.
+
+```mermaid
+flowchart TD
+    A{"Who runs the commit or push?"}
+    A -->|Claude Code| B["Claude Code hook checks the project and the command"]
+    A -->|"Me, in the terminal"| C["Git hook checks the project"]
+    B --> D{"Private term found?"}
+    D -->|Yes| X(["Blocked: remove it and try again"])
+    D -->|No| C
+    C --> E{"Private term found?"}
+    E -->|Yes| X
+    E -->|No| F(["The commit or push continues"])
+```
+
+### 4. Deciding if a model is really better
+
+**When to use:** every time two options have different scores on the same test.
+
+```mermaid
+flowchart TD
+    A["Decide the settings before seeing the score"] --> B["Grade the options on the same frozen labels"]
+    B --> C{"Does it beat always answering the most common class?"}
+    C -->|No| C1(["It is not useful yet"])
+    C -->|Yes| D["Look at each class: where are the mistakes?"]
+    D --> E["Count the cases that only one of them got right"]
+    E --> F{"Is the difference clear, or could it be chance?"}
+    F -->|"Could be chance"| F1(["Treat them as similar and compare the cost"])
+    F -->|Clear| F2(["Prefer the better one, if the cost is worth it"])
+```
+
+### 5. Learning from store reviews
+
+**When to use:** when the reviews already have star ratings. This is the conclusion of the project, not something it does today.
+
+```mermaid
+flowchart TD
+    A["Store reviews with stars and text"] --> B["Stars: follow the trend of each app by month"]
+    A --> C["Text: classify the reason for each review"]
+    C --> D["Low ratings: what do people complain about?"]
+    C --> E["High ratings: what do people like?"]
+    D --> F["Check a sample by hand"]
+    E --> F
+    B --> G(["See what changed, when and why"])
+    F --> G
+```
 
 ## Data
 
