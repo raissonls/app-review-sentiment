@@ -146,6 +146,19 @@ How it works:
 - Each app is limited to 150 requests. For an app with many reviews, the oldest months may be missing, and the script says so.
 - If any of these files already exists, it stops without changing anything. New reviews appear every day, so collecting again would give a different split.
 
+### Automatic private checks
+
+Hooks run `src/check_private.py` automatically and stop the action if it finds a private term:
+
+- **Claude Code hook** (`.claude/hooks/guard_commit.py`): runs before Claude commits or pushes. It also checks the command itself, including a commit message written in it.
+- **Git hooks** (`.githooks/pre-commit` and `.githooks/pre-push`): run on every commit and push, no matter who makes them. A new commit message is only checked at the push.
+
+The Git hooks need the virtual environment and `apps.txt`. Turn them on once in each clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Results
 
 | Answers | Accuracy | Passes the 80% floor? |
