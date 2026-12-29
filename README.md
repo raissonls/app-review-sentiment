@@ -70,6 +70,7 @@ flowchart TD
 
 1. If a review has both praise and complaints, the main problem decides.
 2. If the text shows no clear opinion, the label is neutral.
+3. If the text only states a fact, a problem caused by the app is negative and an app that worked is positive. If it is not possible to tell, it is neutral.
 
 The labels are in `labels.csv`, with the reason for each one.
 
@@ -146,6 +147,17 @@ How it works:
 - Each app is limited to 150 requests. For an app with many reviews, the oldest months may be missing, and the script says so.
 - If any of these files already exists, it stops without changing anything. New reviews appear every day, so collecting again would give a different split.
 
+### Measuring the baseline
+
+After filling in the sheet, check the labels and measure the current model on them:
+
+```bash
+python src/freeze_labels.py  # check the labels and save a frozen copy
+python src/baseline.py       # grade the star ratings and the current model
+```
+
+The first script never changes the sheet. It saves the labels in `data/google_play/test_labels_frozen.csv`, and stops if that file already exists. The second one needs the files created by `prepare_sample.py` and `train_model.py`, and prints only totals.
+
 ### Automatic private checks
 
 Hooks run `src/check_private.py` automatically and stop the action if it finds a private term:
@@ -216,7 +228,7 @@ One tuned version without balancing was also graded on the 20 labels, and got 70
 
 ### Claude
 
-The prompt has the two labeling rules and no examples. Using test cases as examples would give away the answers.
+The prompt has the first two labeling rules and no examples. Using test cases as examples would give away the answers.
 
 | Model | Estimated cost per correct answer |
 |---|---|
