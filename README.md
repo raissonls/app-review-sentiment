@@ -24,7 +24,7 @@ python src/prepare_sample.py
 The script creates a `data/` folder with three files:
 
 - `labels.xlsx`: the sheet to fill in with the sentiment
-- `sample.csv`: the 20 reviews
+- `sample.csv`: the 20 reviews, with the app each one is about
 - `stars.csv`: the star rating of each one. Open it only after labeling.
 
 Running it again keeps a `labels.xlsx` that already exists, so your labels are safe.

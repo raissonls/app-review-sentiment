@@ -31,14 +31,14 @@ RATING_TITLE = re.compile(r"(one|two|three|four|five) stars?", re.IGNORECASE)
 DATA = Path("data")
 
 
-def app_ids():
-    """IDs of the products that are Android app store apps."""
-    apps = set()
+def app_names():
+    """Map each Android app store product ID to the app name."""
+    apps = {}
     with urllib.request.urlopen(PRODUCTS) as response:
         for row in response:
             product = json.loads(row)
             if product["main_category"] == "Appstore for Android":
-                apps.add(product["parent_asin"])
+                apps[product["parent_asin"]] = product["title"]
     return apps
 
 
@@ -68,9 +68,9 @@ def save_sheet(path, rows):
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Labels"
-    sheet.append(["case", "title", "review", "sentiment", "doubt (optional)"])
+    sheet.append(["case", "app", "title", "review", "sentiment", "doubt (optional)"])
     for row in rows:
-        sheet.append([row["case"], row["title"], row["text"]])
+        sheet.append([row["case"], row["app"], row["title"], row["text"]])
     for row in sheet.iter_rows(min_row=2):
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
@@ -78,12 +78,12 @@ def save_sheet(path, rows):
                 cell.data_type = "s"  # text starting with "=" must not become a formula
     for cell in sheet[1]:
         cell.font = Font(bold=True)
-    for column, width in zip("ABCDE", (7, 28, 80, 14, 34)):
+    for column, width in zip("ABCDEF", (7, 30, 28, 80, 14, 34)):
         sheet.column_dimensions[column].width = width
     options = DataValidation(type="list", formula1='"positive,neutral,negative"', allow_blank=True)
     options.error = "Choose positive, neutral or negative."
     sheet.add_data_validation(options)
-    options.add(f"D2:D{len(rows) + 1}")
+    options.add(f"E2:E{len(rows) + 1}")
     sheet.freeze_panes = "A2"
     workbook.save(path)
 
@@ -91,7 +91,7 @@ def save_sheet(path, rows):
 def main():
     DATA.mkdir(exist_ok=True)
     rng = random.Random(SEED)
-    apps = app_ids()
+    apps = app_names()
     limit = file_size() - CHUNK_SIZE
 
     candidates, seen = [], set()
@@ -108,7 +108,12 @@ def main():
                 if RATING_TITLE.fullmatch(title):
                     title = ""
                 candidates.append(
-                    {"title": title, "text": text, "stars": int(review["rating"])}
+                    {
+                        "app": apps[review["parent_asin"]],
+                        "title": title,
+                        "text": text,
+                        "stars": int(review["rating"]),
+                    }
                 )
 
     sample = rng.sample(candidates, SAMPLE_SIZE)
@@ -118,7 +123,7 @@ def main():
     labels = DATA / "labels.xlsx"
     if not labels.exists():  # never overwrite labels already filled in
         save_sheet(labels, sample)
-    save_csv(DATA / "sample.csv", ["case", "title", "text"], sample)
+    save_csv(DATA / "sample.csv", ["case", "app", "title", "text"], sample)
     save_csv(DATA / "stars.csv", ["case", "stars"], sample)
     print(f"{len(apps)} apps, {len(candidates)} candidate reviews, {len(sample)} sampled")
 
