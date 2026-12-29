@@ -6,13 +6,20 @@ A study project: classify the sentiment of Android app reviews, and use an evalu
 
 ## Steps
 
-- [ ] 1. Label 20 reviews by hand, without seeing the star ratings
+- [x] 1. Label 20 reviews by hand, without seeing the star ratings
 - [ ] 2. Compare the labels with the star ratings
 - [ ] 3. Write the code that grades the answers
 - [ ] 4. Train a first model
 - [ ] 5. Test Claude on the same cases
 - [ ] 6. Choose a model by the floor, then by cost
 - [ ] 7. Run a quick eval on every pull request
+
+## Labeling rules
+
+1. If a review has both praise and complaints, the main problem decides.
+2. If the text shows no clear opinion, the label is neutral.
+
+The labels are in `labels.csv`, with the reason for each one.
 
 ## How to run
 
