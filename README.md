@@ -9,7 +9,7 @@ A study project: classify the sentiment of Android app reviews, and use an evalu
 - [x] 1. Label 20 reviews by hand, without seeing the star ratings
 - [x] 2. Compare the labels with the star ratings
 - [x] 3. Write the code that grades the answers
-- [ ] 4. Train a first model
+- [x] 4. Train a first model
 - [ ] 5. Test Claude on the same cases
 - [ ] 6. Choose a model by the floor, then by cost
 - [ ] 7. Run a quick eval on every pull request
@@ -27,6 +27,8 @@ The labels are in `labels.csv`, with the reason for each one.
 pip install -r requirements.txt
 python src/prepare_sample.py  # download the reviews
 python src/grade.py           # compare the star ratings with the labels
+python src/train_model.py     # train the model and grade it
+python src/compare_models.py  # compare versions of the model
 ```
 
 The first script creates a `data/` folder with three files:
@@ -41,9 +43,34 @@ Running it again keeps a `labels.xlsx` that already exists, so your labels are s
 
 | Answers | Accuracy | Passes the 80% floor? |
 |---|---|---|
+| Always "positive" | 55% (11 of 20) | No |
 | Star ratings | 65% (13 of 20) | No |
+| Trained model | 75% (15 of 20) | No |
 
 The stars rate the whole experience, while the labels only consider the text, so the two often differ.
+
+### The trained model
+
+It is a classic machine learning model: TF-IDF turns words and word pairs into numbers, and a logistic regression learns their weights. It learned from the star ratings of about 34,000 other reviews. Any review with the same text as one of the 20 was removed from the training.
+
+It missed all 3 neutral cases (r04, r08 and r12), plus r09 and r10.
+
+### Comparing versions
+
+These versions were compared on 6,818 training reviews set aside for validation. The right answers here are the star ratings, not the labels, so these numbers cannot be compared with the table above. The margin of each accuracy is about 1 point.
+
+| Version | Accuracy | Negative found | Neutral found | Positive found |
+|---|---|---|---|---|
+| Always "positive" | 71.4% | 0.0% | 0.0% | 100.0% |
+| **Current: words and pairs, balanced** | 81.8% | 81.4% | 46.8% | 86.6% |
+| Current, not balanced | 85.0% | 74.4% | 16.4% | 97.0% |
+| Groups of up to 3 words, balanced | 82.1% | 81.2% | 46.2% | 87.2% |
+| Words and pieces of words, balanced | 81.8% | 79.2% | 46.9% | 87.1% |
+| Words and pieces of words, not balanced | 85.3% | 77.9% | 18.4% | 96.2% |
+
+The current model stays. Without balancing, accuracy goes up, but most neutral reviews are missed. The extra features change little.
+
+One tuned version without balancing was also graded on the 20 labels, and got 70% (14 of 20). So these 20 cases are no longer completely new for this choice.
 
 ## Data
 

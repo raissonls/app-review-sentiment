@@ -57,6 +57,33 @@ def file_size():
         return int(response.headers["Content-Range"].split("/")[1])
 
 
+def collect_candidates(rng, apps):
+    """Read random pieces of the file and keep the reviews that pass the filters."""
+    limit = file_size() - CHUNK_SIZE
+    candidates, seen = [], set()
+    for _ in range(CHUNKS):
+        for review in read_chunk(rng.randrange(limit)):
+            text = review["text"].replace("<br />", "\n").strip()
+            if (
+                review["parent_asin"] in apps
+                and MIN_CHARS <= len(text) <= MAX_CHARS
+                and text not in seen
+            ):
+                seen.add(text)
+                title = review["title"].strip()
+                if RATING_TITLE.fullmatch(title):
+                    title = ""
+                candidates.append(
+                    {
+                        "app": apps[review["parent_asin"]],
+                        "title": title,
+                        "text": text,
+                        "stars": int(review["rating"]),
+                    }
+                )
+    return candidates
+
+
 def save_csv(path, columns, rows):
     with open(path, "w", newline="", encoding="utf-8-sig") as file:
         writer = csv.DictWriter(file, columns, extrasaction="ignore")
@@ -92,30 +119,7 @@ def main():
     DATA.mkdir(exist_ok=True)
     rng = random.Random(SEED)
     apps = app_names()
-    limit = file_size() - CHUNK_SIZE
-
-    candidates, seen = [], set()
-    for _ in range(CHUNKS):
-        for review in read_chunk(rng.randrange(limit)):
-            text = review["text"].replace("<br />", "\n").strip()
-            if (
-                review["parent_asin"] in apps
-                and MIN_CHARS <= len(text) <= MAX_CHARS
-                and text not in seen
-            ):
-                seen.add(text)
-                title = review["title"].strip()
-                if RATING_TITLE.fullmatch(title):
-                    title = ""
-                candidates.append(
-                    {
-                        "app": apps[review["parent_asin"]],
-                        "title": title,
-                        "text": text,
-                        "stars": int(review["rating"]),
-                    }
-                )
-
+    candidates = collect_candidates(rng, apps)
     sample = rng.sample(candidates, SAMPLE_SIZE)
     for number, row in enumerate(sample, start=1):
         row["case"] = f"r{number:02d}"
