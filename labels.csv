@@ -2,13 +2,13 @@ case,sentiment,reason
 r01,positive,Only compliments for the app
 r02,positive,"User just gave compliments for the app, it uses the app on other devices and enjoys it"
 r03,negative,User didn't like the fact that that the app has paidwalls
-r04,neutral,"Didn't gave a compliment, but at the same time the user didn't complain about the app, just the fact that is not hard to win"
+r04,neutral,"Talks about how hard the game is, not that the game is bad"
 r05,positive,User says it is one of the best apps and at the same time explain to other users how to use it
 r06,negative,User is describing how the app created a bug on the tablet
 r07,negative,User didn't like the fact the app has a lot of ads on it
 r08,neutral,"The users just said it spent too many hours on the game, it doesnt have any title, we cant determine if it is positive or not"
 r09,negative,"The user gives a compliment, saying it is a fun app, but adds the fact that the app is paid"
-r10,positive,User said it is na ok game and talked more aboit it
+r10,positive,Calls it an ok game and only mentions difficulties in some parts
 r11,positive,User loved it
 r12,neutral,I couldnt understand anything from it
 r13,positive,User enjoyed the trivia game
