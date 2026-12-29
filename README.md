@@ -2,7 +2,33 @@
 
 A study project: classify the sentiment of Android app reviews, and use an evaluation (eval) to find out which model is accurate enough at the lowest cost.
 
-**Accuracy floor:** 80%, or at most 4 mistakes in 20. Apps get many reviews, so a few mistakes are not a big problem. More than 20% wrong is too much.
+## TL;DR
+
+- **Question:** which model can judge the sentiment of app reviews well enough, at the lowest cost?
+- **Test:** 20 real reviews, labeled by hand before seeing any model's answer. Every model takes the same test.
+- **Bar to pass:** at least 80% correct.
+- **Answer:** Claude Haiku 5.5. It got 18 of 20 right, at about 1/20 of the cost of the next cheapest model that passed.
+
+| Who answered | Accuracy | Passes? | Estimated cost per correct answer |
+|---|---|---|---|
+| Star ratings | 65% | No | - |
+| Trained model (TF-IDF + logistic regression) | 75% | No | - |
+| **Claude Haiku 5.5** | **90%** | **Yes** | **$0.0002** |
+| Claude Sonnet 5.6 | 90% | Yes | $0.0041 |
+| Claude Opus 5.6 | 85% | Yes | $0.0084 |
+
+- **Limit:** 20 cases are enough to learn the method, but too few to say that one Claude model is more accurate than another.
+
+## Who did what
+
+I made this project to practice what I learned in the course [Introduction to evals](https://academy.claude.com/courses/introduction-to-evals), working with Claude.
+
+- **Me:** labeled the 20 reviews, set the 80% floor, decided on the labeling rules, reviewed the code and chose the model.
+- **Claude:** wrote the code and this README, and suggested the labeling rules.
+
+## Accuracy floor
+
+80%, or at most 4 mistakes in 20. Apps get many reviews, so a few mistakes are not a big problem. More than 20% wrong is too much.
 
 ## Steps
 

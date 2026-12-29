@@ -1,21 +1,21 @@
 case,sentiment,reason
 r01,positive,Only compliments for the app
-r02,positive,"User just gave compliments for the app, it uses the app on other devices and enjoys it"
-r03,negative,User didn't like the fact that that the app has paidwalls
+r02,positive,User only compliments the app. They use it on other devices and enjoy it
+r03,negative,User didn't like the fact that the app has paywalls
 r04,neutral,"Talks about how hard the game is, not that the game is bad"
-r05,positive,User says it is one of the best apps and at the same time explain to other users how to use it
-r06,negative,User is describing how the app created a bug on the tablet
-r07,negative,User didn't like the fact the app has a lot of ads on it
-r08,neutral,"The users just said it spent too many hours on the game, it doesnt have any title, we cant determine if it is positive or not"
-r09,negative,"The user gives a compliment, saying it is a fun app, but adds the fact that the app is paid"
+r05,positive,User says it is one of the best apps and also explains to other users how to use it
+r06,negative,User describes how the app caused a bug on the tablet
+r07,negative,User didn't like the fact that the app has a lot of ads
+r08,neutral,"The user just said they spent too many hours on the game. There is no title, so we can't determine if it is positive or not"
+r09,negative,"The user gives a compliment, saying it is a fun app, but adds that the app is paid"
 r10,positive,Calls it an ok game and only mentions difficulties in some parts
 r11,positive,User loved it
-r12,neutral,I couldnt understand anything from it
+r12,neutral,I couldn't understand anything from it
 r13,positive,User enjoyed the trivia game
 r14,positive,User loved it
 r15,positive,User liked it
-r16,positive,User liked it and consider it family friend
-r17,positive,User considered it the favorite game
-r18,negative,"User didn't enjoy the game, it has a copliment for the graphics, but overall we can see the user didn't like it"
-r19,positive,User enjoyed the app and is using it on its kindle
-r20,negative,User expirence was not good with the app
+r16,positive,User liked it and considers it family friendly
+r17,positive,User considers it their favorite game
+r18,negative,"User didn't enjoy the game. There is a compliment for the graphics, but overall we can see the user didn't like it"
+r19,positive,User enjoyed the app and is using it on their Kindle
+r20,negative,User's experience with the app was not good
