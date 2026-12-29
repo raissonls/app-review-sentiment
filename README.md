@@ -12,7 +12,7 @@ A study project: classify the sentiment of Android app reviews, and use an evalu
 - [x] 4. Train a first model
 - [x] 5. Test Claude on the same cases
 - [x] 6. Choose a model by the floor, then by cost
-- [ ] 7. Run a quick eval on every pull request
+- [x] 7. Run a quick eval before every change
 
 ## Labeling rules
 
@@ -30,7 +30,10 @@ python src/grade.py           # compare the star ratings with the labels
 python src/train_model.py     # train the model and grade it
 python src/compare_models.py  # compare versions of the model
 python src/ask_claude.py      # test Claude (needs Claude Code, signed in)
+python src/quick_eval.py      # check that the chosen model still passes the floor
 ```
+
+The quick eval is here for educational purposes: it shows how a check before each change works, but it is not meant to run often.
 
 The first script creates a `data/` folder with three files:
 
