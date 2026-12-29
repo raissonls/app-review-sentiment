@@ -1,39 +1,56 @@
 # App review sentiment
 
-A study project: classify the sentiment of Android app reviews, and use an evaluation (eval) to find out which model is accurate enough at the lowest cost.
+A study project: classify the sentiment of Android app reviews, and use evaluations (evals) to find out which model is accurate enough at the lowest cost.
+
+It has two stages, each one made to practice a course:
+
+1. **Choose a model**, with 20 Amazon reviews. Course: [Introduction to evals](https://academy.claude.com/courses/introduction-to-evals).
+2. **Test a no-cost model on current reviews**, with 100 Google Play reviews and safer ways of working with Claude Code. Course: [Claude Code in action](https://academy.claude.com/courses/claude-code-in-action).
 
 ## TL;DR
 
 - **Question:** which model can judge the sentiment of app reviews well enough, at the lowest cost?
-- **Test:** 20 real reviews, labeled by hand before seeing any model's answer. Every model takes the same test.
+- **Tests:** real reviews, labeled by hand before seeing any model's answer. In each stage, every option takes the same test.
 - **Bar to pass:** at least 80% correct.
-- **Answer:** Claude Haiku 5.5. It got 18 of 20 right, at about 1/20 of the cost of the next cheapest model that passed.
 
-| Who answered | Accuracy | Passes? | Estimated cost per correct answer |
+| Who answered | Stage 1: 20 Amazon reviews | Stage 2: 100 Google Play reviews | Estimated cost per correct answer (stage 1) |
 |---|---|---|---|
-| Star ratings | 65% | No | - |
-| Trained model (TF-IDF + logistic regression) | 75% | No | - |
-| **Claude Haiku 5.5** | **90%** | **Yes** | **$0.0002** |
-| Claude Sonnet 5.6 | 90% | Yes | $0.0041 |
-| Claude Opus 5.6 | 85% | Yes | $0.0084 |
+| Star ratings | 65% | 90% | - |
+| Trained model (TF-IDF + logistic regression) | 75% | 83% | - |
+| Same model, trained on Google Play stars | Not tested | 83% | - |
+| Claude Haiku 5.5 | 90% | 88% | $0.0002 |
+| Claude Sonnet 5.6 | 90% | Not tested | $0.0041 |
+| Claude Opus 5.6 | 85% | Not tested | $0.0084 |
 
-- **Second test, 100 Google Play reviews:** a trained model with no cost per review got 83%, above the 80% floor. Claude Haiku 5.5 got 88%, but its lead may be chance.
-- **Limit:** 20 cases are enough to learn the method, but too few to say that one Claude model is more accurate than another.
+- **Stage 1 answer:** Claude Haiku 5.5, the cheapest model that passed. The trained model did not pass.
+- **Stage 2 answer:** the same trained model, with no cost per review, passed with 83%. Haiku's lead may be chance.
+- **Conclusion:** for store reviews, follow the stars for the trend, and use the text to find the reasons behind low and high ratings.
+- **Limits:** both tests are small. The margin is about 7 points with 100 cases, and much larger with 20. The two tests have different reviews, so a higher score in stage 2 does not mean that the model improved.
 
 ## Who did what
 
-I made this project to practice what I learned in the course [Introduction to evals](https://academy.claude.com/courses/introduction-to-evals), working with Claude.
-
-- **Me:** labeled the 20 reviews, set the 80% floor, decided on the labeling rules, reviewed the code and chose the model.
+- **Me:** labeled the 120 reviews, set the 80% floor, decided on the labeling rules, noticed a privacy risk in a plan before any code existed, reviewed the plans and the code, and approved each step.
 - **Claude:** wrote the code and this README, and suggested the labeling rules.
+
+## What I practiced from Claude Code in action
+
+| From the course | In this project |
+|---|---|
+| Plan mode | The review collection and the model comparisons were planned and reviewed before any code |
+| `CLAUDE.md` | [Five short project rules](CLAUDE.md), such as keeping review texts only in `data/` |
+| Skills | [verify-before-commit](.claude/skills/verify-before-commit/SKILL.md) checks the changes and shows the evidence for each step |
+| Hooks | A [Claude Code hook](.claude/hooks/guard_commit.py) blocks commits and pushes with private terms. [Git hooks](.githooks) do the same for commits made by hand |
+| Running Claude from a script | `ask_claude.py` and `ask_haiku.py` call Claude Code without opening a conversation |
+| Code review | `/code-review` found gaps in the private check, such as encoded text, and they were fixed |
+| Verifying the work | Read the diff before the summary, and run the checks before every commit |
 
 ## Accuracy floor
 
-80%, or at most 4 mistakes in 20. Apps get many reviews, so a few mistakes are not a big problem. More than 20% wrong is too much.
+80%, or at most 4 mistakes in 20 and 20 mistakes in 100. Apps get many reviews, so a few mistakes are not a big problem. More than 20% wrong is too much.
 
 ## How we decided
 
-This flowchart, from my course notes, guided the project. The green steps are the path we followed. It ends at choosing the model, because nothing here runs in production. The trained model was tested first and did not pass, so "the cheapest model" is the cheapest of the three Claude models.
+This flowchart, from my course notes, guided stage 1. The green steps are the path we followed. It ends at choosing the model, because nothing here runs in production. The trained model was tested first and did not pass, so "the cheapest model" is the cheapest of the three Claude models.
 
 ```mermaid
 flowchart TD
@@ -59,6 +76,8 @@ flowchart TD
 
 ## Steps
 
+**Stage 1: choose a model**
+
 - [x] 1. Label 20 reviews by hand, without seeing the star ratings
 - [x] 2. Compare the labels with the star ratings
 - [x] 3. Write the code that grades the answers
@@ -67,13 +86,24 @@ flowchart TD
 - [x] 6. Choose a model by the floor, then by cost
 - [x] 7. Run a quick eval before every change
 
+**Stage 2: test it on Google Play reviews**
+
+- [x] 1. Plan the collection, and keep the list of apps private
+- [x] 2. Collect the reviews and split them into test and training
+- [x] 3. Write the project rules, the verification skill and the hooks
+- [x] 4. Label 100 reviews by hand, without seeing the star ratings
+- [x] 5. Freeze the labels and measure the current model
+- [x] 6. Compare it with a model trained on Google Play stars and with Claude Haiku
+
 ## Labeling rules
 
 1. If a review has both praise and complaints, the main problem decides.
 2. If the text shows no clear opinion, the label is neutral.
 3. If the text only states a fact, a problem caused by the app is negative and an app that worked is positive. If it is not possible to tell, it is neutral.
 
-The labels are in `labels.csv`, with the reason for each one.
+Rules 1 and 2 come from stage 1. Rule 3 was added in stage 2, after labeling the first 10 of the 100 reviews.
+
+The labels of the 20 reviews are in `labels.csv`, with the reason for each one. The labels of the 100 reviews stay out of this repository, like the reviews.
 
 ## How to run
 
@@ -89,7 +119,7 @@ Then activate it. Do this again in each new terminal, before running any script 
 - Windows (Git Bash): `source .venv/Scripts/activate`
 - macOS and Linux: `source .venv/bin/activate`
 
-With it active, install the libraries and run the scripts:
+With it active, install the libraries and run the scripts of stage 1:
 
 ```bash
 pip install -r requirements.txt
@@ -111,9 +141,11 @@ The first script creates a `data/` folder with three files:
 
 Running it again keeps a `labels.xlsx` that already exists, so your labels are safe.
 
-## Collecting Google Play reviews
+## Stage 2: Google Play reviews
 
-The next goal is a low-cost model that passes the floor and follows the sentiment of a chosen group of apps over time. This part only collects the reviews and splits them. It does not change the 20 cases or the results below.
+The goal of this stage was a no-cost model that passes the floor on current reviews from a chosen group of apps. It does not change the 20 cases or the results of stage 1.
+
+### Collecting the reviews
 
 The apps are listed in a private file, `data/google_play/apps.txt`. Git ignores it, so create your own:
 
@@ -184,7 +216,7 @@ The Git hooks need the virtual environment and `apps.txt`. Turn them on once in 
 git config core.hooksPath .githooks
 ```
 
-## Results
+## Results of stage 1: 20 Amazon reviews
 
 | Answers | Accuracy | Passes the 80% floor? |
 |---|---|---|
@@ -259,14 +291,14 @@ Every model missed r04 and r10. The labels were not changed after seeing the ans
 
 **Claude Haiku 5.5.** The three Claude models pass the floor, and Haiku has the lowest cost per correct answer. With 20 cases, a difference of one mistake does not show that one model is more accurate than another.
 
-## Results on Google Play reviews
+## Results of stage 2: 100 Google Play reviews
 
 These are the totals for 100 other reviews, also labeled by hand. They are separate from the 20-case results above.
 
 | Answers | Accuracy | Passes the 80% floor? |
 |---|---|---|
 | Always "negative" | 49% | No |
-| Current model | 83% | Yes |
+| Current model (the one from stage 1) | 83% | Yes |
 | Model trained on Google Play stars | 83% | Yes |
 | Claude Haiku 5.5 | 88% | Yes |
 | Star ratings | 90% | Yes |
@@ -277,7 +309,7 @@ These are the totals for 100 other reviews, also labeled by hand. They are separ
 
 ## Flowcharts of the process
 
-These are the steps that repeated during this stage. Each flowchart says when to use it.
+These are the steps that repeated during stage 2. Each flowchart says when to use it.
 
 ### 1. Making a change
 
@@ -367,8 +399,10 @@ flowchart TD
 
 ## Data
 
-[Amazon Reviews 2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023), from the McAuley Lab: the Software category, keeping only Android app store products. The reviews are in English.
+**Stage 1:** [Amazon Reviews 2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023), from the McAuley Lab: the Software category, keeping only Android app store products. The reviews are in English.
 
 - The sample is random, with no quotas, so its mix of praise and complaints is close to the real one.
 - Only reviews with 20 to 400 characters are included, to keep reading quick. Longer ones are left out.
 - Review texts are not stored on GitHub. The script downloads the data and draws the same 20 again.
+
+**Stage 2:** Google Play reviews in English, from the US store. The list of apps, the texts and the labels are private, so this repository only has the code and the totals.
