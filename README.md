@@ -158,6 +158,18 @@ python src/baseline.py       # grade the star ratings and the current model
 
 The first script never changes the sheet. It saves the labels in `data/google_play/test_labels_frozen.csv`, and stops if that file already exists. The second one needs the files created by `prepare_sample.py` and `train_model.py`, and prints only totals.
 
+### Comparing three options
+
+These scripts compare the current model, a new model with the same settings trained only on Google Play stars, and Claude Haiku:
+
+```bash
+python src/ask_haiku.py        # ask Claude Haiku (100 calls, needs Claude Code, signed in)
+python src/compare_options.py  # train the new model and grade the three options
+```
+
+- The first script sends the 100 review texts to Claude, without the app names, stars or labels. Its prompt has the three labeling rules. The answers are saved in `data/google_play/haiku_answers.csv`, and running it again asks only for the missing cases.
+- The second one makes no calls and prints only totals. It also shows the accuracy without the first 10 cases, because labeling rule 3 came from them.
+
 ### Automatic private checks
 
 Hooks run `src/check_private.py` automatically and stop the action if it finds a private term:

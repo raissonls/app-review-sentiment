@@ -23,6 +23,8 @@ from train_model import (
     remove_leaks,
 )
 
+NO_ANSWER = "no answer"  # stands for an answer that was not valid
+
 
 def train_current_model(sample):
     """Repeat the training in train_model.py, and check that the model is the same."""
@@ -42,7 +44,8 @@ def report(name, answers, labels):
     print_grade(name, answers, labels)
     both = labels.merge(answers, on="case", suffixes=("_label", "_answer"), validate="one_to_one")
     table = pd.crosstab(both["sentiment_label"], both["sentiment_answer"])
-    table = table.reindex(index=CLASSES, columns=CLASSES, fill_value=0)
+    columns = CLASSES + [NO_ANSWER] if NO_ANSWER in table else CLASSES
+    table = table.reindex(index=CLASSES, columns=columns, fill_value=0)
     for sentiment in CLASSES:
         found, total = table.loc[sentiment, sentiment], table.loc[sentiment].sum()
         print(f"  {sentiment} found: {found} of {total}")

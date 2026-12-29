@@ -45,14 +45,14 @@ def claude_program():
     return str(path)
 
 
-def classify(model, title, text, folder):
+def classify(model, title, text, folder, prompt=PROMPT):
     """Return the sentiment Claude chose and the estimated cost, in dollars."""
     command = [
         claude_program(),
         "--print",
         "--model", model,
         "--effort", "low",
-        "--system-prompt", PROMPT,
+        "--system-prompt", prompt,
         "--json-schema", json.dumps(ANSWER_SCHEMA),
         "--output-format", "json",
         # A clean start: no tools, personal settings or saved conversation
@@ -80,11 +80,12 @@ def classify(model, title, text, folder):
     return answer.get("sentiment"), response["total_cost_usd"]
 
 
-def ask_model(model, sample):
+def ask_model(model, sample, prompt=PROMPT):
     # Four reviews at a time to save time. Each one is still a separate conversation
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(4) as pool:
         answers = pool.map(
-            lambda review: classify(model, review.title, review.text, folder), sample.itertuples()
+            lambda review: classify(model, review.title, review.text, folder, prompt),
+            sample.itertuples(),
         )
         rows = [
             {"case": case, "sentiment": sentiment, "cost": cost}
