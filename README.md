@@ -75,6 +75,20 @@ The labels are in `labels.csv`, with the reason for each one.
 
 ## How to run
 
+First, create a virtual environment in the project folder:
+
+```bash
+python -m venv .venv
+```
+
+Then activate it. Do this again in each new terminal, before running any script in this README:
+
+- Windows (PowerShell): `.venv\Scripts\Activate.ps1`
+- Windows (Git Bash): `source .venv/Scripts/activate`
+- macOS and Linux: `source .venv/bin/activate`
+
+With it active, install the libraries and run the scripts:
+
 ```bash
 pip install -r requirements.txt
 python src/prepare_sample.py  # download the reviews
@@ -94,6 +108,43 @@ The first script creates a `data/` folder with three files:
 - `stars.csv`: the star rating of each one. Open it only after labeling.
 
 Running it again keeps a `labels.xlsx` that already exists, so your labels are safe.
+
+## Collecting Google Play reviews
+
+The next goal is a low-cost model that passes the floor and follows the sentiment of a chosen group of apps over time. This part only collects the reviews and splits them. It does not change the 20 cases or the results below.
+
+The apps are listed in a private file, `data/google_play/apps.txt`. Git ignores it, so create your own:
+
+```
+com.spotify.music | Spotify
+com.duolingo | Duolingo
+private-word | example
+```
+
+Each `private-word` line has a word that must not appear in this repository. There can be several. They match as whole words, so add plurals on their own lines.
+
+```bash
+python src/collect_google_play.py  # collect the reviews and split them
+python src/check_split.py          # check the saved files
+python src/check_private.py        # before every commit and push: search for private terms
+```
+
+The first script saves these files in `data/google_play/`, also ignored by Git:
+
+- `test_labels.xlsx`: the sheet to fill in with the sentiment of 100 reviews
+- `test.csv` and `training.csv`: the app, date, app version and text of each review
+- `test_stars.csv` and `training_stars.csv`: the star ratings. Open the test one only after labeling.
+
+How it works:
+
+- It uses [google-play-scraper](https://github.com/JoMingyu/google-play-scraper), an unofficial library, and reads reviews in English from the US store. It pauses for 2 seconds before each request.
+- It aims for 10,000 training reviews from the last 12 months. Each app has the same share, spread across the months. If an app has too few, the others do not fill the gap.
+- The test set has the same number of reviews from each app, drawn at random.
+- Repeated texts are removed before the split, so no text is in both sets.
+- Names, photos and review IDs are not saved.
+- Only reviews with 20 to 400 characters are included, so very short ones such as "Great app" are left out.
+- Each app is limited to 150 requests. For an app with many reviews, the oldest months may be missing, and the script says so.
+- If any of these files already exists, it stops without changing anything. New reviews appear every day, so collecting again would give a different split.
 
 ## Results
 
