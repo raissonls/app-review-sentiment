@@ -1,0 +1,38 @@
+# App review sentiment
+
+A study project: classify the sentiment of Android app reviews, and use an evaluation (eval) to find out which model is accurate enough at the lowest cost.
+
+**Accuracy floor:** 80%, or at most 4 mistakes in 20. Apps get many reviews, so a few mistakes are not a big problem. More than 20% wrong is too much.
+
+## Steps
+
+- [ ] 1. Label 20 reviews by hand, without seeing the star ratings
+- [ ] 2. Compare the labels with the star ratings
+- [ ] 3. Write the code that grades the answers
+- [ ] 4. Train a first model
+- [ ] 5. Test Claude on the same cases
+- [ ] 6. Choose a model by the floor, then by cost
+- [ ] 7. Run a quick eval on every pull request
+
+## How to run
+
+```bash
+pip install -r requirements.txt
+python src/prepare_sample.py
+```
+
+The script creates a `data/` folder with three files:
+
+- `labels.xlsx`: the sheet to fill in with the sentiment
+- `sample.csv`: the 20 reviews
+- `stars.csv`: the star rating of each one. Open it only after labeling.
+
+Running it again keeps a `labels.xlsx` that already exists, so your labels are safe.
+
+## Data
+
+[Amazon Reviews 2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023), from the McAuley Lab: the Software category, keeping only Android app store products. The reviews are in English.
+
+- The sample is random, with no quotas, so its mix of praise and complaints is close to the real one.
+- Only reviews with 20 to 400 characters are included, to keep reading quick. Longer ones are left out.
+- Review texts are not stored on GitHub. The script downloads the data and draws the same 20 again.

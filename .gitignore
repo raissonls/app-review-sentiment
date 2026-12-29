@@ -1,0 +1,4 @@
+# Review texts stay on the computer, out of GitHub
+data/
+__pycache__/
+.venv/
