@@ -30,6 +30,32 @@ I made this project to practice what I learned in the course [Introduction to ev
 
 80%, or at most 4 mistakes in 20. Apps get many reviews, so a few mistakes are not a big problem. More than 20% wrong is too much.
 
+## How we decided
+
+This flowchart, from my course notes, guided the project. The green steps are the path we followed. It ends at choosing the model, because nothing here runs in production. The trained model was tested first and did not pass, so "the cheapest model" is the cheapest of the three Claude models.
+
+```mermaid
+flowchart TD
+    A["Define the task and the impact of a mistake"] --> B["Set the accuracy floor (most mistakes allowed)"]
+    B --> C["Collect 20 to 50 real cases and write the right answers"]
+    C --> D{"Is there only one right answer?"}
+    D -->|Yes| D1["Code grades the answers"]
+    D -->|"No, it is free text"| D2["An AI judge grades, and a person checks a sample"]
+    D1 --> E["Run all the cases on each model"]
+    D2 --> E
+    E --> F{"Did the cheapest model pass the floor?"}
+    F -->|Yes| Z(["Choose it and put it to use"])
+    F -->|No| G{"Does changing the prompt still improve the score?"}
+    G -->|"Yes, or not tried yet"| H["Read the mistakes, find the pattern and adjust the prompt"]
+    H --> E
+    G -->|No| I{"Did another model pass the floor?"}
+    I -->|"Yes, use the cheapest of them"| Z
+    I -->|No| J["Do not launch yet: rethink the task or keep a person reviewing"]
+
+    classDef path fill:#d4f4dd,stroke:#2e7d32,color:#1b3a20
+    class A,B,C,D,D1,E,F,Z path
+```
+
 ## Steps
 
 - [x] 1. Label 20 reviews by hand, without seeing the star ratings
@@ -85,6 +111,25 @@ The stars rate the whole experience, while the labels only consider the text, so
 ### The trained model
 
 It is a classic machine learning model: TF-IDF turns words and word pairs into numbers, and a logistic regression learns their weights. It learned from the star ratings of about 34,000 other reviews. Any review with the same text as one of the 20 was removed from the training.
+
+```mermaid
+flowchart TD
+    subgraph train ["Training"]
+        A["Amazon reviews of Android apps"] --> B["Keep reviews with 20 to 400 characters"]
+        B --> C["Remove any review that is also in the test"]
+        C --> D["Turn stars into sentiment<br/>1-2 negative, 3 neutral, 4-5 positive"]
+        D --> E["Join title and text"]
+        E --> F["TF-IDF: turn words and word pairs into numbers"]
+        F --> G["Logistic regression: learn the weight of each one<br/>(rarer sentiments count more)"]
+    end
+    subgraph test ["Test"]
+        H["20 reviews, title and text only"] --> M(["Trained model"])
+        M --> P["Predicted sentiment"]
+        P --> Q["Compare with the hand-written labels"]
+        Q --> R["15 of 20 right (75%): below the 80% floor"]
+    end
+    G --> M
+```
 
 It missed all 3 neutral cases (r04, r08 and r12), plus r09 and r10.
 
