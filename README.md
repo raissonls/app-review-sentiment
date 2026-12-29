@@ -10,8 +10,8 @@ A study project: classify the sentiment of Android app reviews, and use an evalu
 - [x] 2. Compare the labels with the star ratings
 - [x] 3. Write the code that grades the answers
 - [x] 4. Train a first model
-- [ ] 5. Test Claude on the same cases
-- [ ] 6. Choose a model by the floor, then by cost
+- [x] 5. Test Claude on the same cases
+- [x] 6. Choose a model by the floor, then by cost
 - [ ] 7. Run a quick eval on every pull request
 
 ## Labeling rules
@@ -29,6 +29,7 @@ python src/prepare_sample.py  # download the reviews
 python src/grade.py           # compare the star ratings with the labels
 python src/train_model.py     # train the model and grade it
 python src/compare_models.py  # compare versions of the model
+python src/ask_claude.py      # test Claude (needs Claude Code, signed in)
 ```
 
 The first script creates a `data/` folder with three files:
@@ -46,6 +47,9 @@ Running it again keeps a `labels.xlsx` that already exists, so your labels are s
 | Always "positive" | 55% (11 of 20) | No |
 | Star ratings | 65% (13 of 20) | No |
 | Trained model | 75% (15 of 20) | No |
+| Claude Haiku 5.5 | 90% (18 of 20) | Yes |
+| Claude Sonnet 5.6 | 90% (18 of 20) | Yes |
+| Claude Opus 5.6 | 85% (17 of 20) | Yes |
 
 The stars rate the whole experience, while the labels only consider the text, so the two often differ.
 
@@ -71,6 +75,26 @@ These versions were compared on 6,818 training reviews set aside for validation.
 The current model stays. Without balancing, accuracy goes up, but most neutral reviews are missed. The extra features change little.
 
 One tuned version without balancing was also graded on the 20 labels, and got 70% (14 of 20). So these 20 cases are no longer completely new for this choice.
+
+### Claude
+
+The prompt has the two labeling rules and no examples. Using test cases as examples would give away the answers.
+
+| Model | Estimated cost per correct answer |
+|---|---|
+| Claude Haiku 5.5 | $0.0002 |
+| Claude Sonnet 5.6 | $0.0041 |
+| Claude Opus 5.6 | $0.0084 |
+
+The costs are estimates from Claude Code and include the text it adds to each request. Use them to compare the three models, not as exact prices.
+
+The comparison with the trained model is not fully equal: Claude got the labeling rules, while the trained model learned only from the stars.
+
+Every model missed r04 and r10. The labels were not changed after seeing the answers.
+
+### Choice
+
+**Claude Haiku 5.5.** The three Claude models pass the floor, and Haiku has the lowest cost per correct answer. With 20 cases, a difference of one mistake does not show that one model is more accurate than another.
 
 ## Data
 
