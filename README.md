@@ -7,8 +7,8 @@ A study project: classify the sentiment of Android app reviews, and use an evalu
 ## Steps
 
 - [x] 1. Label 20 reviews by hand, without seeing the star ratings
-- [ ] 2. Compare the labels with the star ratings
-- [ ] 3. Write the code that grades the answers
+- [x] 2. Compare the labels with the star ratings
+- [x] 3. Write the code that grades the answers
 - [ ] 4. Train a first model
 - [ ] 5. Test Claude on the same cases
 - [ ] 6. Choose a model by the floor, then by cost
@@ -25,16 +25,25 @@ The labels are in `labels.csv`, with the reason for each one.
 
 ```bash
 pip install -r requirements.txt
-python src/prepare_sample.py
+python src/prepare_sample.py  # download the reviews
+python src/grade.py           # compare the star ratings with the labels
 ```
 
-The script creates a `data/` folder with three files:
+The first script creates a `data/` folder with three files:
 
 - `labels.xlsx`: the sheet to fill in with the sentiment
 - `sample.csv`: the 20 reviews, with the app each one is about
 - `stars.csv`: the star rating of each one. Open it only after labeling.
 
 Running it again keeps a `labels.xlsx` that already exists, so your labels are safe.
+
+## Results
+
+| Answers | Accuracy | Passes the 80% floor? |
+|---|---|---|
+| Star ratings | 65% (13 of 20) | No |
+
+The stars rate the whole experience, while the labels only consider the text, so the two often differ.
 
 ## Data
 
