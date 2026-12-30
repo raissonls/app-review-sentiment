@@ -1,0 +1,6 @@
+# Only for stage 3. Install after requirements.txt.
+# This PyTorch build uses an NVIDIA GPU (CUDA 13.0).
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1+cu130
+transformers==5.27.1
+sentence-transformers==6.3.0

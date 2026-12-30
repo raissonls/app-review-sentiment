@@ -2,35 +2,39 @@
 
 A study project: classify the sentiment of Android app reviews, and use evaluations (evals) to find out which model is accurate enough at the lowest cost.
 
-It has two stages, each one made to practice a course:
+It has three stages. The first two were made to practice a course, and the third one was my own idea:
 
 1. **Choose a model**, with 20 Amazon reviews. Course: [Introduction to evals](https://academy.claude.com/courses/introduction-to-evals).
 2. **Test a no-cost model on current reviews**, with 100 Google Play reviews and safer ways of working with Claude Code. Course: [Claude Code in action](https://academy.claude.com/courses/claude-code-in-action).
+3. **Look for a better no-cost model**, with two free models that already learned English. Part of the reviews was hidden to compare the models with more precision.
 
 ## TL;DR
 
 - **Question:** which model can judge the sentiment of app reviews well enough, at the lowest cost?
-- **Tests:** real reviews, labeled by hand before seeing any model's answer. In each stage, every option takes the same test.
+- **Tests:** 20 and then 100 real reviews, labeled by hand before seeing any model's answer. Stage 3 also used 1,690 hidden reviews, with the star ratings as the right answers, to choose which model would take the 100-case test.
 - **Bar to pass:** at least 80% correct.
 
-| Who answered | Stage 1: 20 Amazon reviews | Stage 2: 100 Google Play reviews | Estimated cost per correct answer (stage 1) |
+| Who answered | Stage 1: 20 Amazon reviews | Stages 2 and 3: 100 Google Play reviews | Estimated cost per correct answer (stage 1) |
 |---|---|---|---|
 | Star ratings | 65% | 90% | - |
 | Trained model (TF-IDF + logistic regression) | 75% | 83% | - |
 | Same model, trained on Google Play stars | Not tested | 83% | - |
+| **C2: fine-tuned DistilBERT (stage 3)** | Not tested | **88%** | - |
 | Claude Haiku 5.5 | 90% | 88% | $0.0002 |
 | Claude Sonnet 5.6 | 90% | Not tested | $0.0041 |
 | Claude Opus 5.6 | 85% | Not tested | $0.0084 |
 
 - **Stage 1 answer:** Claude Haiku 5.5, the cheapest model that passed. The trained model did not pass.
 - **Stage 2 answer:** the same trained model, with no cost per review, passed with 83%. Haiku's lead may be chance.
+- **Stage 3 answer:** C2, a DistilBERT model fine-tuned on Google Play stars, got 88%. It missed the first bar, suggested by Claude, and I changed the rule before the final score. [The full story is below](#the-rule-change).
+- **Final answer:** use C2 to tell positive from negative reviews. It has no cost per review, and the same score as Claude Haiku in the 100-case test.
 - **Conclusion:** for store reviews, follow the stars for the trend, and use the text to find the reasons behind low and high ratings.
-- **Limits:** both tests are small. The margin is about 7 points with 100 cases, and much larger with 20. The two tests have different reviews, so a higher score in stage 2 does not mean that the model improved.
+- **Limits:** both hand-labeled tests are small. The margin is about 7 points with 100 cases, and much larger with 20, so C2's lead over the 83% models may be chance. C2 almost never recognizes neutral reviews. The two tests have different reviews, so a higher score in the second one does not mean that a model improved.
 
 ## Who did what
 
-- **Me:** labeled the 120 reviews, set the 80% floor, decided on the labeling rules, noticed a privacy risk in a plan before any code existed, reviewed the plans and the code, and approved each step.
-- **Claude:** wrote the code and this README, and suggested the labeling rules.
+- **Me:** labeled the 120 reviews, set the 80% floor, decided on the labeling rules, noticed a privacy risk in a plan before any code existed, had the idea for stage 3 (hiding part of the reviews to compare models with more precision), questioned the 3-point bar and changed the rule, reviewed the plans and the code, and approved each step.
+- **Claude:** wrote the code and this README, and suggested the labeling rules and the 3-point bar of stage 3.
 
 ## What I practiced from Claude Code in action
 
@@ -95,6 +99,14 @@ flowchart TD
 - [x] 5. Freeze the labels and measure the current model
 - [x] 6. Compare it with a model trained on Google Play stars and with Claude Haiku
 
+**Stage 3: look for a better no-cost model**
+
+- [x] 1. Hide 20% of the training reviews, and set the rule to choose a model
+- [x] 2. Compare word counting with two models that already learned English
+- [x] 3. Repeat the comparison once, without class weights
+- [x] 4. Change the rule, before the final score
+- [x] 5. Grade the chosen model once on the 100 labels
+
 ## Labeling rules
 
 1. If a review has both praise and complaints, the main problem decides.
@@ -128,7 +140,7 @@ python src/grade.py           # compare the star ratings with the labels
 python src/train_model.py     # train the model and grade it
 python src/compare_models.py  # compare versions of the model
 python src/ask_claude.py      # test Claude (needs Claude Code, signed in)
-python src/quick_eval.py      # check that the chosen model still passes the floor
+python src/quick_eval.py      # check that the model chosen in stage 1 still passes the floor
 ```
 
 The quick eval is here for educational purposes: it shows how a check before each change works, but it is not meant to run often.
@@ -203,7 +215,24 @@ python src/compare_options.py  # train the new model and grade the three options
 - The first script sends the 100 review texts to Claude, without the app names, stars or labels. Its prompt has the three labeling rules. The answers are saved in `data/google_play/haiku_answers.csv`, and running it again asks only for the missing cases.
 - The second one makes no calls and prints only totals. It also shows the accuracy without the first 10 cases, because labeling rule 3 came from them.
 
-### Automatic private checks
+## Stage 3: models that already learned English
+
+This stage uses the files of stages 1 and 2, and needs three more libraries. The libraries and the two models are a download of about 2.4 GB. The PyTorch version in the file is for NVIDIA GPUs.
+
+```bash
+pip install -r requirements-stage3.txt
+python src/compare_pretrained.py --download  # download the two models, only once
+python src/compare_pretrained.py             # first round: train and compare A, B and C
+python src/compare_unweighted.py             # last round: train A2 and C2, without class weights
+python src/grade_winner.py                   # grade C2 once on the 100 labels
+```
+
+- Apart from the `--download` step, the scripts run in offline mode, so no review text leaves the computer.
+- The split, the answers and the models are saved in `data/google_play/stage3/`, also ignored by Git.
+- Each script stops if its answers already exist, so a result is not replaced and C2 is graded only once.
+- Training C2 took about 2 minutes on a laptop GPU with 6 GB.
+
+## Automatic private checks
 
 Hooks run `src/check_private.py` automatically and stop the action if it finds a private term:
 
@@ -307,9 +336,62 @@ These are the totals for 100 other reviews, also labeled by hand. They are separ
 - **Haiku's lead over the current model may be chance.** With 100 cases, a difference of 5 points is too small to be sure.
 - **Conclusion:** for store reviews, follow the stars for the trend, and use text classification to find the reasons behind low and high ratings. Finding the reasons is a next step, not tested here.
 
+## Results of stage 3: models that already learned English
+
+The 100-case test has a margin of about 7 points, too wide to compare similar models. So 20% of the Google Play training reviews were hidden: 1,690 reviews that no version saw during training. With them, the margin is less than 2 points.
+
+**The right answers here are the star ratings, not the hand-written labels.** These scores cannot be compared with the ones on the 100 labels.
+
+### The five versions
+
+All of them learned from the stars of the same 6,758 reviews:
+
+- **A:** the current method, TF-IDF with a balanced logistic regression.
+- **B:** MiniLM, not changed, turns each text into numbers, and a balanced logistic regression learns from them.
+- **C:** DistilBERT, fine-tuned with balanced class weights.
+- **A2 and C2:** the same as A and C, without class weights. They came in a last round, because C was answering neutral too often.
+
+| On the 1,690 hidden reviews | A | A2 | B | C | C2 |
+|---|---|---|---|---|---|
+| Accuracy | 86.7% | 87.6% | 79.2% | 83.5% | **89.5%** |
+| Correct answers | 1,465 | 1,481 | 1,338 | 1,411 | **1,512** |
+| Negative found (of 686) | 614 | 617 | 538 | 603 | **646** |
+| Neutral found (of 81) | 26 | 0 | 35 | **43** | 7 |
+| Positive found (of 923) | 825 | **864** | 765 | 765 | 859 |
+| Negative and positive confused | 107 | 128 | 64 | **56** | 89 |
+| Wrong neutral answers | 63 | 0 | 242 | 185 | 15 |
+
+A2 has no wrong neutral answers because it never answers neutral.
+
+Without class weights, DistilBERT went from 83.5% to 89.5%, but it almost stopped answering neutral.
+
+### The rule change
+
+1. **First rule, set before training:** a new model needed at least 3 points more than word counting, which is 51 more correct answers, and at least as many negatives found.
+2. **C2 missed it.** It had 31 more correct answers than A2, the better of the two word counting versions.
+3. **I changed the rule after seeing these results, and before the final score.** The 3-point bar assumed that the extra cost of C2 mattered, but for me it is close to zero. The new rule: C2 is chosen if it gets at least 83 of the 100 labels right, like the current model.
+4. **C2 then got 88 of 100.** It was graded once, and nothing changed after that.
+
+### C2 on the 100 labels
+
+| | C2 |
+|---|---|
+| Accuracy | 88% (88 of 100) |
+| Negative found | 43 of 49 |
+| Neutral found | 0 of 5 |
+| Positive found | 45 of 46 |
+
+- **The lead may be chance.** Only C2 was right in 10 cases, and only the current model in 5. That difference is too small to be sure.
+- **C2 almost never recognizes neutral reviews:** 7 of 81 hidden ones, and 0 of 5 here.
+- **The hidden reviews were used twice.** The idea for the last round came from the first one, so C2's score on them may be a little optimistic.
+
+### Final choice
+
+**C2, to tell positive from negative reviews.** It has no cost per review, and the same score as Claude Haiku in the 100-case test. It is not a good choice for finding neutral reviews.
+
 ## Flowcharts of the process
 
-These are the steps that repeated during stage 2. Each flowchart says when to use it.
+These are the steps that repeated during stages 2 and 3. Each flowchart says when to use it.
 
 ### 1. Making a change
 
@@ -371,7 +453,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["Decide the settings before seeing the score"] --> B["Grade the options on the same frozen labels"]
+    S["Ask how much the extra cost matters, then set the bar"] --> A["Decide the settings before seeing the score"]
+    A --> B["Grade the options on the same frozen labels"]
     B --> C{"Does it beat always answering the most common class?"}
     C -->|No| C1(["It is not useful yet"])
     C -->|Yes| D["Look at each class: where are the mistakes?"]
@@ -406,3 +489,5 @@ flowchart TD
 - Review texts are not stored on GitHub. The script downloads the data and draws the same 20 again.
 
 **Stage 2:** Google Play reviews in English, from the US store. The list of apps, the texts and the labels are private, so this repository only has the code and the totals.
+
+**Stage 3:** the same Google Play reviews. The 8,448 training reviews were split into 6,758 to train and 1,690 hidden, with the same mix of negative, neutral and positive, and the 100 labeled reviews stayed apart until the final grade. The two models are [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) and [distilbert-base-uncased](https://huggingface.co/distilbert/distilbert-base-uncased), both free to use under the Apache 2.0 license. The trained models are not in this repository.
